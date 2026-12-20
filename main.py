@@ -1,34 +1,26 @@
-"""Emit a bug-report subject line that convicts its own reporter."""
+"""Confession booth for one very temporary fix."""
 
-import os
+from pathlib import Path
 
-RED_BUTTON_TICKET = (
-    "Bug: Production goes down every time I press the big red button "
-    "labeled 'Delete Production (Seriously, Don't)' — please rename it."
+THREE_AM_CONFESSION = (
+    "The bug isn't in the code I reviewed — it's in the 'temporary' "
+    "fix I shipped at 3 a.m. and named do_not_touch_final_v2.py."
 )
-TICKET_SUBJECT_CAP = 200
 
 
-def audit_the_confession(line: str) -> str:
-    """Verify the ticket subject is brief and plainly self-incriminating."""
-    assert 0 < len(line) <= TICKET_SUBJECT_CAP, "subject exceeds 200 characters"
-    assert line.startswith("Bug:"), "format it like a ticket subject"
-    assert "every time I press" in line, "the reporter must own the trigger"
-    assert "\n" not in line and "\r" not in line, "entry must be one line"
-    assert all(ord(ch) >= 32 for ch in line), "no control characters allowed"
-    assert line.endswith("rename it."), "the shameless request must close it"
-    return line
+if len(THREE_AM_CONFESSION) > 200 or "\n" in THREE_AM_CONFESSION:
+    raise ValueError("confession must stay one line under 200 chars")
 
 
-def file_the_ticket() -> None:
-    line = audit_the_confession(RED_BUTTON_TICKET)
+def emit() -> None:
+    target = Path("/output")
     try:
-        os.makedirs("/output", exist_ok=True)
-        with open("/output/entry.txt", "w", encoding="utf-8") as handle:
-            handle.write(line)
+        if target.is_dir():
+            (target / "entry.txt").write_text(THREE_AM_CONFESSION, encoding="utf-8")
+            return
     except OSError:
-        print(line)
+        pass
+    print(THREE_AM_CONFESSION)
 
 
-if __name__ == "__main__":
-    file_the_ticket()
+emit()
